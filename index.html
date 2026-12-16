@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Trivia Night</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Manrope:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* layout: one centered mobile column; one screen at a time (start, question, result) */
+:root{--bg:#efe6d2;--card:#fbf8ef;--ink:#2a2f1c;--mute:#666b52;--rose:#5e6e2f;--rose-soft:#dfe9c9;--gold:#7d9168;--line:#d9d2b9;--ok:#3f7a3a;--bad:#a8472f;--veil:239,230,210;
+--fd:'Cormorant Garamond',Georgia,serif;--fb:'Manrope',system-ui,sans-serif;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1b1f13;--card:#262b1b;--ink:#f1ecd9;--mute:#b0b698;--rose:#b5c97a;--rose-soft:#3a4325;--gold:#a8bd92;--line:#3a4228;--ok:#9ccf8a;--bad:#f0a07d;--veil:27,31,19;color-scheme:dark;--btnink:#1b1f13}}
+:root[data-theme="dark"]{--bg:#1b1f13;--card:#262b1b;--ink:#f1ecd9;--mute:#b0b698;--rose:#b5c97a;--rose-soft:#3a4325;--gold:#a8bd92;--line:#3a4228;--ok:#9ccf8a;--bad:#f0a07d;--veil:27,31,19;--btnink:#1b1f13;color-scheme:dark}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--fb);line-height:1.5;-webkit-text-size-adjust:100%}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+#bg{position:fixed;inset:0;z-index:-1;background:var(--bg)}
+#bg i{position:absolute;inset:0;background-size:cover;background-position:center;opacity:0;transition:opacity .8s}
+#bg i.on{opacity:1}
+#bg::after{content:"";position:absolute;inset:0;background:linear-gradient(rgba(var(--veil),.55),rgba(var(--veil),.25) 40%,rgba(var(--veil),.6))}
+.card{background:color-mix(in srgb,var(--card) 94%,transparent)}
+</style>
+</head>
+<body>
+<div id="bg"><i id="bgA" class="on"></i><i id="bgB"></i></div>
+<style>
+.wrap{max-width:480px;margin:0 auto;padding:18px 16px 48px}
+.top{display:flex;justify-content:flex-end}
+.lang{display:flex;border:1px solid var(--line);border-radius:999px;overflow:hidden}
+.lang button{border:0;background:transparent;color:var(--mute);font:600 12px var(--fb);padding:6px 12px;cursor:pointer}
+.lang button[aria-pressed="true"]{background:var(--rose);color:var(--btnink,#fff)}
+.hero{text-align:center;padding:22px 0 20px}
+.hero small{letter-spacing:.18em;text-transform:uppercase;color:var(--gold);font-weight:700;font-size:11px}
+.hero h1{font:600 46px/1.05 var(--fd);margin:8px 0;text-wrap:balance}
+.hero p{margin:0;color:var(--mute)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px}
+.card h2{font:600 26px/1.15 var(--fd);margin:0 0 6px}
+.muted{color:var(--mute);font-size:14px;margin:0 0 14px}
+.name{display:flex;gap:8px}
+.name input{flex:1;min-width:0;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);font:400 16px var(--fb)}
+.btn{border:0;border-radius:12px;background:var(--rose);color:var(--btnink,#fff);font:700 15px var(--fb);padding:12px 18px;cursor:pointer}
+.btn.ghost{background:transparent;color:var(--rose);border:1px solid var(--rose)}
+.btn:focus-visible,.opt:focus-visible,.name input:focus-visible,.lang button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.prog{height:6px;background:var(--rose-soft);border-radius:99px;overflow:hidden;margin:6px 0 16px}
+.prog i{display:block;height:100%;background:var(--rose);width:0;transition:width .3s}
+.meta{display:flex;justify-content:space-between;color:var(--mute);font-size:13px;font-weight:700}
+.q{font:600 24px/1.2 var(--fd);margin:0 0 14px;text-wrap:balance}
+.opts{display:grid;gap:8px}
+.opt{display:flex;gap:12px;align-items:center;text-align:left;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:600 15px var(--fb);padding:13px 14px;border-radius:12px;cursor:pointer}
+.opt b{color:var(--rose);font-family:var(--fd);font-size:20px;width:18px}
+.opt.ok{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 16%,var(--card))}
+.opt.bad{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 14%,var(--card))}
+.opt[disabled]{cursor:default}
+.fb{min-height:24px;margin:12px 0;font-size:14px;color:var(--mute)}
+.score{font:600 72px/1 var(--fd);color:var(--rose);margin:4px 0 2px;text-align:center}
+.who{text-align:center;color:var(--mute);margin:0 0 16px}
+.rev{display:grid;gap:6px;margin:0 0 16px;font-size:14px}
+.rev div{display:flex;gap:10px;padding:8px 0;border-top:1px solid var(--line)}
+.rev span.m{width:20px;font-weight:700}
+.rev .y{color:var(--ok)}.rev .n{color:var(--bad)}
+.btns{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.sample{font-size:12px;color:var(--mute);text-align:center;margin:14px 0 0}
+[hidden]{display:none!important}
+</style>
+<main class="wrap">
+  <div class="top"><div class="lang" role="group" aria-label="Language"><button id="bRu" aria-pressed="true">RU</button><button id="bEn" aria-pressed="false">EN</button></div></div>
+  <header class="hero"><small id="kicker"></small><h1 id="title"></h1><p id="sub"></p></header>
+
+  <section class="card" id="start">
+    <h2 id="sH"></h2><p class="muted" id="sP"></p>
+    <div class="name"><input id="nm" type="text" maxlength="24" autocomplete="off"><button class="btn" id="go"></button></div>
+  </section>
+
+  <section class="card" id="quiz" hidden>
+    <div class="meta"><span id="cnt"></span><span id="sc"></span></div>
+    <div class="prog"><i id="bar"></i></div>
+    <p class="q" id="q"></p>
+    <div class="opts" id="opts"></div>
+    <p class="fb" id="fb" aria-live="polite"></p>
+    <button class="btn" id="nx" hidden></button>
+  </section>
+
+  <section class="card" id="end" hidden>
+    <h2 style="text-align:center" id="eH"></h2>
+    <div class="score" id="eS"></div>
+    <p class="who" id="eW"></p>
+    <div class="rev" id="rev"></div>
+    <div class="btns"><button class="btn" id="copy"></button><button class="btn ghost" id="again"></button></div>
+    <p class="fb" id="cfb" style="text-align:center" aria-live="polite"></p>
+  </section>
+  <p class="sample" id="sample"></p>
+</main>
+
+<script>
+/* ============ ВОПРОСЫ / QUESTIONS ============
+   Заменить на ваши. Формат: r = вопрос и варианты по-русски, e = то же по-английски,
+   a = номер правильного ответа (0 = первый). Количество вариантов 2–4.
+   Пока здесь примерные вопросы. */
+var SAMPLE=false;
+/* Фон: p = путь к фото для вопроса (например 'photos/1.jpg'). Если p нет, показывается мягкий градиент в цветах вечера.
+   COVER = фото для стартового экрана и результата. */
+var COVER='';
+var GRADS=['linear-gradient(135deg,#dfe9c9,#9cb08a)','linear-gradient(135deg,#efe6d2,#c9d6a8)','linear-gradient(135deg,#bfd8a5,#8f9f5a)','linear-gradient(135deg,#e6dcc2,#a9bc98)','linear-gradient(135deg,#c9d6a8,#6b7a3a)'];
+var QUESTIONS=[
+ {r:{q:"Когда познакомились Настя и Матвей?",o:["11 января 2023", "11 декабря 2022", "1 декабря 2022", "21 декабря 2021"]},e:{q:"When did Nastya and Matvey meet?",o:["11 January 2023", "11 December 2022", "1 December 2022", "21 December 2021"]},a:1},
+ {r:{q:"В чём были одеты Матвей и Настя при знакомстве?",o:["В костюме и платье", "В плавательных трусах и купальнике", "В пижамах", "В спортивной форме"]},e:{q:"What were Matvey and Nastya wearing when they met?",o:["A suit and a dress", "Swim trunks and a swimsuit", "Pyjamas", "Sportswear"]},a:1},
+ {r:{q:"Что Матвей украл у Насти в первый день знакомства?",o:["Солнечные очки", "Телефон", "Кепку", "Сердце"]},e:{q:"What did Matvey steal from Nastya on the day they met?",o:["Sunglasses", "Phone", "A cap", "Her heart"]},a:2},
+ {r:{q:"Что кричат гости на русской свадьбе, чтобы молодые поцеловались?",o:["Браво", "Горько", "Ура", "Сладко"]},e:{q:"What do guests shout at a Russian wedding for the couple to kiss?",o:["Bravo", "“Gorko” (bitter)", "Hooray", "Sweet"]},a:1},
+ {r:{q:"Сколько Настя ждала визу в Австралию?",o:["1 день", "1 неделю", "1 месяц", "1 год"]},e:{q:"How long did Nastya wait for her Australian visa?",o:["1 day", "1 week", "1 month", "1 year"]},a:0},
+ {r:{q:"Кто в семье тренируется чаще?",o:["Матвей", "Настя", "Оба одинаково", "Только диван"]},e:{q:"Who works out more often?",o:["Matvey", "Nastya", "Both equally", "Only the couch"]},a:1},
+ {r:{q:"Что едят в России на Масленицу?",o:["Пончики", "Пирожные", "Блины", "Пельмени"]},e:{q:"What do Russians eat on Maslenitsa?",o:["Doughnuts", "Cakes", "Blini (pancakes)", "Dumplings"]},a:2},
+ {r:{q:"Сколько путешествий было у пары вместе?",o:["3", "4", "6", "10"]},e:{q:"How many trips has the couple taken together?",o:["3", "4", "6", "10"]},a:2},
+ {r:{q:"Какой сезон в Австралии в декабре?",o:["Зима", "Весна", "Лето", "Осень"]},e:{q:"What season is December in Australia?",o:["Winter", "Spring", "Summer", "Autumn"]},a:2},
+ {r:{q:"Что в России принято делать перед дальней дорогой?",o:["Спеть песню", "Присесть на дорожку", "Постучать по дереву", "Выпить чай стоя"]},e:{q:"What is a Russian tradition before a long journey?",o:["Sing a song", "Sit down for a moment", "Knock on wood", "Drink tea standing"]},a:1},
+ {r:{q:"Какой праздник отмечают в России 8 марта?",o:["День влюблённых", "Международный женский день", "День матери", "Масленицу"]},e:{q:"Which holiday is celebrated in Russia on 8 March?",o:["Valentine’s Day", "International Women’s Day", "Mother’s Day", "Maslenitsa"]},a:1},
+ {r:{q:"Какой салат обязателен на новогоднем столе в России?",o:["Цезарь", "Греческий", "Оливье", "Капрезе"]},e:{q:"Which salad is a must on a Russian New Year table?",o:["Caesar", "Greek", "Olivier", "Caprese"]},a:2},
+ {r:{q:"Какая столица Австралии?",o:["Сидней", "Мельбурн", "Канберра", "Брисбен"]},e:{q:"What is the capital of Australia?",o:["Sydney", "Melbourne", "Canberra", "Brisbane"]},a:2},
+ {r:{q:"Какой праздник австралийцы отмечают 26 января?",o:["Новый год", "День Анзак", "Рождество", "День Австралии"]},e:{q:"Which holiday do Australians celebrate on 26 January?",o:["New Year", "Anzac Day", "Christmas", "Australia Day"]},a:3},
+ {r:{q:"Какое животное на гербе Австралии стоит рядом с эму?",o:["Коала", "Кенгуру", "Вомбат", "Утконос"]},e:{q:"Which animal stands beside the emu on Australia’s coat of arms?",o:["Koala", "Kangaroo", "Wombat", "Platypus"]},a:1},
+ {r:{q:"Что австралийцы называют «barbie»?",o:["Куклу Барби", "Барбекю", "Пляж", "Бар"]},e:{q:"What do Australians mean by “barbie”?",o:["The doll", "A barbecue", "The beach", "A bar"]},a:1},
+ {r:{q:"Что такое Vegemite?",o:["Мороженое", "Напиток", "Соус для пиццы", "Намазка для тостов"]},e:{q:"What is Vegemite?",o:["Ice cream", "A drink", "Pizza sauce", "A spread for toast"]},a:3},
+ {r:{q:"Что в Австралии называют «thongs»?",o:["Шлёпанцы", "Нижнее бельё", "Ботинки", "Купальник"]},e:{q:"What are “thongs” in Australia?",o:["Flip-flops", "Underwear", "Boots", "Swimsuit"]},a:0},
+ {r:{q:"Что значит «arvo» по-австралийски?",o:["Утро", "Время после обеда", "Ночь", "Выходной"]},e:{q:"What does “arvo” mean in Aussie slang?",o:["Morning", "Afternoon", "Night", "Day off"]},a:1},
+ {r:{q:"Какая австралийская птица «смеётся» голосом?",o:["Попугай", "Кукабарра", "Эму", "Пеликан"]},e:{q:"Which Australian bird is famous for its laughing call?",o:["Parrot", "Kookaburra", "Emu", "Pelican"]},a:1}
+];
+/* ============ /ВОПРОСЫ ============ */
+
+var UI={
+ ru:{kicker:'Помолвка · 3 января',title:'Тривия',sub:'Ответьте на вопросы и узнайте свой результат',sH:'Как вас зовут?',sP:'Имя нужно, чтобы мы записали ваш результат.',ph:'Ваше имя',go:'Начать',
+  q:'Вопрос',of:'из',pts:'Баллы',right:'Верно!',wrong:'Не угадали. Правильный ответ подсвечен.',next:'Дальше',fin:'Результат',eH:'Ваш результат',who:'Спасибо за игру, ',again:'Сыграть ещё раз',
+  copy:'Скопировать результат',copied:'Скопировано. Отправьте это ведущему.',copyFail:'Не удалось скопировать. Назовите результат ведущему.',sample:'Пример вопросов. Настоящие появятся позже.',share:function(n,s,t){return 'Тривия, помолвка 3 января: '+n+' — '+s+' из '+t}},
+ en:{kicker:'Engagement party · 3 January',title:'Trivia',sub:'Answer the questions and see your score',sH:'What is your name?',sP:'We need it to record your score.',ph:'Your name',go:'Start',
+  q:'Question',of:'of',pts:'Score',right:'Correct!',wrong:'Not quite. The right answer is highlighted.',next:'Next',fin:'See result',eH:'Your score',who:'Thanks for playing, ',again:'Play again',
+  copy:'Copy my result',copied:'Copied. Send it to the host.',copyFail:'Could not copy. Tell the host your score.',sample:'Sample questions. The real ones come later.',share:function(n,s,t){return 'Trivia, engagement party 3 Jan: '+n+' — '+s+' out of '+t}}
+};
+var bgOn='A';
+function setBg(i){var p=(i>=0&&QUESTIONS[i]&&QUESTIONS[i].p)||(i<0?COVER:'');var v=p?'url("'+p+'")':GRADS[(i<0?0:i+1)%GRADS.length];
+ var next=bgOn==='A'?'B':'A',el=$('bg'+next),cur=$('bg'+bgOn);el.style.backgroundImage=v;el.classList.add('on');cur.classList.remove('on');bgOn=next}
+var L='ru',name='',qi=0,score=0,locked=false,picks=[];
+function $(i){return document.getElementById(i)}
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function stat(){var u=UI[L];document.documentElement.lang=L;
+ $('kicker').textContent=u.kicker;$('title').textContent=u.title;$('sub').textContent=u.sub;$('sH').textContent=u.sH;$('sP').textContent=u.sP;$('nm').placeholder=u.ph;$('go').textContent=u.go;
+ $('copy').textContent=u.copy;$('again').textContent=u.again;$('sample').textContent=SAMPLE?u.sample:'';$('sample').hidden=!SAMPLE;
+ $('bRu').setAttribute('aria-pressed',L==='ru');$('bEn').setAttribute('aria-pressed',L==='en')}
+function showQ(){var u=UI[L],n=QUESTIONS.length,Q=QUESTIONS[qi][L==='ru'?'r':'e'];locked=false;
+ $('cnt').textContent=u.q+' '+(qi+1)+' '+u.of+' '+n;$('sc').textContent=u.pts+': '+score;$('bar').style.width=(qi/n*100)+'%';
+ $('q').textContent=Q.q;$('fb').textContent='';$('nx').hidden=true;$('nx').textContent=qi===n-1?u.fin:u.next;
+ var h='';Q.o.forEach(function(o,i){h+='<button class="opt" data-i="'+i+'"><b>'+'ABCD'.charAt(i)+'</b><span>'+esc(o)+'</span></button>'});
+ $('opts').innerHTML=h;setBg(qi);
+ $('opts').querySelectorAll('.opt').forEach(function(b){b.onclick=function(){pick(+b.dataset.i)}})}
+function pick(i){if(locked)return;locked=true;var u=UI[L],a=QUESTIONS[qi].a;picks[qi]=i;
+ $('opts').querySelectorAll('.opt').forEach(function(b){b.disabled=true;if(+b.dataset.i===a)b.classList.add('ok');else if(+b.dataset.i===i)b.classList.add('bad')});
+ if(i===a){score++;$('fb').textContent=u.right}else{$('fb').textContent=u.wrong}
+ $('sc').textContent=u.pts+': '+score;$('nx').hidden=false;$('nx').focus()}
+function next(){if(qi===QUESTIONS.length-1){finish()}else{qi++;showQ()}}
+function finish(){var u=UI[L],n=QUESTIONS.length;$('quiz').hidden=true;$('end').hidden=false;setBg(-1);
+ $('eH').textContent=u.eH;$('eS').textContent=score+' / '+n;$('eW').textContent=u.who+name+'!';
+ var h='';QUESTIONS.forEach(function(q,i){var ok=picks[i]===q.a;h+='<div><span class="m '+(ok?'y':'n')+'">'+(ok?'✓':'✗')+'</span><span>'+esc(q[L==='ru'?'r':'e'].q)+'</span></div>'});
+ $('rev').innerHTML=h;$('cfb').textContent=''}
+function start(){var v=$('nm').value.trim();if(!v){$('nm').focus();return}name=v;qi=0;score=0;picks=[];$('start').hidden=true;$('end').hidden=true;$('quiz').hidden=false;showQ()}
+function restart(){$('end').hidden=true;$('quiz').hidden=true;$('start').hidden=false;setBg(-1);$('nm').focus()}
+$('go').onclick=start;$('nm').addEventListener('keydown',function(e){if(e.key==='Enter')start()});
+$('nx').onclick=next;$('again').onclick=restart;
+$('copy').onclick=function(){var u=UI[L],t=u.share(name,score,QUESTIONS.length);
+ try{navigator.clipboard.writeText(t).then(function(){$('cfb').textContent=u.copied},function(){$('cfb').textContent=u.copyFail})}catch(x){$('cfb').textContent=u.copyFail}};
+function setLang(l){L=l;stat();if(!$('quiz').hidden)showQ();if(!$('end').hidden)finish()}
+$('bRu').onclick=function(){setLang('ru')};$('bEn').onclick=function(){setLang('en')};
+stat();setBg(-1);
+</script>
+</body>
+</html>
