@@ -86,6 +86,7 @@ body{background:var(--bg);color:var(--ink);font-family:var(--fb);line-height:1.5
     <h2 style="text-align:center" id="eH"></h2>
     <div class="score" id="eS"></div>
     <p class="who" id="eW"></p>
+    <p class="who" id="eT" style="font-weight:600"></p>
     <div class="rev" id="rev"></div>
     <div class="btns"><button class="btn" id="copy"></button><button class="btn ghost" id="again"></button></div>
     <p class="fb" id="cfb" style="text-align:center" aria-live="polite"></p>
@@ -125,16 +126,17 @@ var QUESTIONS=[
  {r:{q:"Что такое Vegemite?",o:["Мороженое", "Напиток", "Соус для пиццы", "Намазка для тостов"]},e:{q:"What is Vegemite?",o:["Ice cream", "A drink", "Pizza sauce", "A spread for toast"]},a:3},
  {r:{q:"Что в Австралии называют «thongs»?",o:["Шлёпанцы", "Нижнее бельё", "Ботинки", "Купальник"]},e:{q:"What are “thongs” in Australia?",o:["Flip-flops", "Underwear", "Boots", "Swimsuit"]},a:0},
  {r:{q:"Что значит «arvo» по-австралийски?",o:["Утро", "Время после обеда", "Ночь", "Выходной"]},e:{q:"What does “arvo” mean in Aussie slang?",o:["Morning", "Afternoon", "Night", "Day off"]},a:1},
- {r:{q:"Какая австралийская птица «смеётся» голосом?",o:["Попугай", "Кукабарра", "Эму", "Пеликан"]},e:{q:"Which Australian bird is famous for its laughing call?",o:["Parrot", "Kookaburra", "Emu", "Pelican"]},a:1}
+ {r:{q:"Какая австралийская птица «смеётся» голосом?",o:["Попугай", "Кукабарра", "Эму", "Пеликан"]},e:{q:"Which Australian bird is famous for its laughing call?",o:["Parrot", "Kookaburra", "Emu", "Pelican"]},a:1},
+ {r:{q:"Посмотрите на свой билет. Какой у вас номер рейса?",o:["NM 1211", "NM 0301", "NM 0103", "NM 2022"]},e:{q:"Look at your ticket. What is your flight number?",o:["NM 1211", "NM 0301", "NM 0103", "NM 2022"]},a:1}
 ];
 /* ============ /ВОПРОСЫ ============ */
 
 var UI={
  ru:{kicker:'Помолвка · 3 января',title:'Тривия',sub:'Ответьте на вопросы и узнайте свой результат',sH:'Как вас зовут?',sP:'Имя нужно, чтобы мы записали ваш результат.',ph:'Ваше имя',go:'Начать',
-  q:'Вопрос',of:'из',pts:'Баллы',right:'Верно!',wrong:'Не угадали. Правильный ответ подсвечен.',next:'Дальше',fin:'Результат',eH:'Ваш результат',who:'Спасибо за игру, ',again:'Сыграть ещё раз',
+  q:'Вопрос',of:'из',pts:'Баллы',right:'Верно!',wrong:'Не угадали. Правильный ответ подсвечен.',next:'Дальше',fin:'Результат',eH:'Ваш результат',who:'Спасибо за игру, ',again:'Сыграть ещё раз',tie:'Одинаковый счёт с кем-то? Переверните билет.',
   copy:'Скопировать результат',copied:'Скопировано. Отправьте это ведущему.',copyFail:'Не удалось скопировать. Назовите результат ведущему.',sample:'Пример вопросов. Настоящие появятся позже.',share:function(n,s,t){return 'Тривия, помолвка 3 января: '+n+' — '+s+' из '+t}},
  en:{kicker:'Engagement party · 3 January',title:'Trivia',sub:'Answer the questions and see your score',sH:'What is your name?',sP:'We need it to record your score.',ph:'Your name',go:'Start',
-  q:'Question',of:'of',pts:'Score',right:'Correct!',wrong:'Not quite. The right answer is highlighted.',next:'Next',fin:'See result',eH:'Your score',who:'Thanks for playing, ',again:'Play again',
+  q:'Question',of:'of',pts:'Score',right:'Correct!',wrong:'Not quite. The right answer is highlighted.',next:'Next',fin:'See result',eH:'Your score',who:'Thanks for playing, ',again:'Play again',tie:'Same score as someone? Flip your ticket over.',
   copy:'Copy my result',copied:'Copied. Send it to the host.',copyFail:'Could not copy. Tell the host your score.',sample:'Sample questions. The real ones come later.',share:function(n,s,t){return 'Trivia, engagement party 3 Jan: '+n+' — '+s+' out of '+t}}
 };
 var bgOn='A';
@@ -159,7 +161,7 @@ function pick(i){if(locked)return;locked=true;var u=UI[L],a=QUESTIONS[qi].a;pick
  $('sc').textContent=u.pts+': '+score;$('nx').hidden=false;$('nx').focus()}
 function next(){if(qi===QUESTIONS.length-1){finish()}else{qi++;showQ()}}
 function finish(){var u=UI[L],n=QUESTIONS.length;$('quiz').hidden=true;$('end').hidden=false;setBg(-1);
- $('eH').textContent=u.eH;$('eS').textContent=score+' / '+n;$('eW').textContent=u.who+name+'!';
+ $('eH').textContent=u.eH;$('eS').textContent=score+' / '+n;$('eW').textContent=u.who+name+'!';$('eT').textContent=u.tie;
  var h='';QUESTIONS.forEach(function(q,i){var ok=picks[i]===q.a;h+='<div><span class="m '+(ok?'y':'n')+'">'+(ok?'✓':'✗')+'</span><span>'+esc(q[L==='ru'?'r':'e'].q)+'</span></div>'});
  $('rev').innerHTML=h;$('cfb').textContent=''}
 function start(){var v=$('nm').value.trim();if(!v){$('nm').focus();return}name=v;qi=0;score=0;picks=[];$('start').hidden=true;$('end').hidden=true;$('quiz').hidden=false;showQ()}
