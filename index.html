@@ -62,7 +62,11 @@ body{background:var(--bg);color:var(--ink);font-family:var(--fb);line-height:1.5
 .rev .y{color:var(--ok)}.rev .n{color:var(--bad)}
 .btns{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
 .sample{font-size:12px;color:var(--mute);text-align:center;margin:14px 0 0}
-#quiz,#start,#end{background:color-mix(in srgb,var(--card) 58%,transparent);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}
+#quiz,#start,#end{background:color-mix(in srgb,var(--card) 62%,transparent);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}
+body:has(#quiz:not([hidden])) #quiz{background:color-mix(in srgb,var(--card) 80%,transparent)}
+body:has(#quiz:not([hidden])) #bg i{bottom:auto;height:50vh;-webkit-mask-image:linear-gradient(#000 78%,transparent);mask-image:linear-gradient(#000 78%,transparent)}
+body:has(#quiz:not([hidden])) .wrap{padding-top:38vh}
+body:has(#quiz:not([hidden])) .top{position:fixed;top:10px;right:12px;z-index:5}
 #quiz .opt{background:color-mix(in srgb,var(--bg) 62%,transparent)}
 #quiz .q,#quiz .meta,#quiz .fb{text-shadow:0 0 8px color-mix(in srgb,var(--card) 90%,transparent)}
 #bg::after{background:linear-gradient(rgba(var(--veil),.12),rgba(var(--veil),.05) 40%,rgba(var(--veil),.25))}
@@ -150,8 +154,9 @@ var UI={
   copy:'Copy my result',copied:'Copied. Send it to the host.',copyFail:'Could not copy. Tell the host your score.',sample:'Sample questions. The real ones come later.',share:function(n,s,t){return 'Trivia, engagement party 3 Jan: '+n+' — '+s+' out of '+t}}
 };
 var bgOn='A';
+var FY={1:45,2:30,3:55,4:40,5:45,6:40,7:35,8:30,9:55,10:50,11:50,12:55,13:30,14:55,15:40,16:30,17:40,18:60,19:35,20:40,21:28,22:35,23:35,24:35};
 function setBg(i){var p=(i>=0&&QUESTIONS[i]&&QUESTIONS[i].p)||(i<0?COVER:'');var v=p?'url("'+p+'")':GRADS[(i<0?0:i+1)%GRADS.length];
- var next=bgOn==='A'?'B':'A',el=$('bg'+next),cur=$('bg'+bgOn);el.style.backgroundImage=v;el.classList.add('on');cur.classList.remove('on');bgOn=next}
+ var next=bgOn==='A'?'B':'A',el=$('bg'+next),cur=$('bg'+bgOn);el.style.backgroundImage=v;var m=/p(\d\d)\.jpg/.exec(p||'');var fy=m&&FY[+m[1]];el.style.backgroundPosition=fy!=null?'50% '+fy+'%':'';el.classList.add('on');cur.classList.remove('on');bgOn=next}
 var L='ru',name='',qi=0,score=0,locked=false,picks=[];
 function $(i){return document.getElementById(i)}
 function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
