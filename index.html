@@ -130,6 +130,9 @@ var QUESTIONS=[
  {r:{q:"Какой десерт — бисквит в шоколаде и кокосовой стружке — считается австралийской классикой?",o:["Ламингтон", "Павлова", "Тирамису", "Эклер"]},e:{q:"Which Aussie treat is a sponge cake dipped in chocolate and rolled in coconut?",o:["Lamington", "Pavlova", "Tiramisu", "Eclair"]},a:0},
  {r:{q:"Что такое «эски» (esky) в Австралии?",o:["Сумка-холодильник", "Собака", "Сёрфборд", "Шляпа"]},e:{q:"What is an “esky” in Australia?",o:["A cooler box", "A dog", "A surfboard", "A hat"]},a:0},
  {r:{q:"Что такое «dog’s eye» на австралийском сленге?",o:["Мясной пирог", "Монета", "Очки", "Рыбалка"]},e:{q:"What is a “dog’s eye” in Aussie slang?",o:["A meat pie", "A coin", "Sunglasses", "A fishing hook"]},a:0},
+ {r:{q:"Какая русская традиция перед дальней дорогой?",o:["Спеть песню", "Присесть на минуту", "Постучать по дереву", "Выпить чай стоя"]},e:{q:"What is a Russian tradition before a long journey?",o:["Sing a song", "Sit down for a moment", "Knock on wood", "Drink tea standing"]},a:1},
+ {r:{q:"Какой праздник отмечают в России 8 марта?",o:["День влюблённых", "Международный женский день", "День матери", "Масленицу"]},e:{q:"Which holiday is celebrated in Russia on 8 March?",o:["Valentine’s Day", "International Women’s Day", "Mother’s Day", "Maslenitsa"]},a:1},
+ {r:{q:"Какой салат обязателен на новогоднем столе в России?",o:["Цезарь", "Греческий", "Оливье", "Капрезе"]},e:{q:"Which salad is a must on a Russian New Year table?",o:["Caesar", "Greek", "Olivier", "Caprese"]},a:2},
  {r:{q:"Какая столица Австралии?",o:["Сидней", "Мельбурн", "Канберра", "Брисбен"]},e:{q:"What is the capital of Australia?",o:["Sydney", "Melbourne", "Canberra", "Brisbane"]},a:2},
  {r:{q:"Какой праздник австралийцы отмечают 26 января?",o:["Новый год", "День Анзак", "Рождество", "День Австралии"]},e:{q:"Which holiday do Australians celebrate on 26 January?",o:["New Year", "Anzac Day", "Christmas", "Australia Day"]},a:3},
  {r:{q:"Какое животное на гербе Австралии стоит рядом с эму?",o:["Коала", "Кенгуру", "Вомбат", "Утконос"]},e:{q:"Which animal stands beside the emu on Australia’s coat of arms?",o:["Koala", "Kangaroo", "Wombat", "Platypus"]},a:1},
@@ -142,7 +145,7 @@ var QUESTIONS=[
  {r:{q:"Посмотрите на фото на билете. В какой стране они сделаны?",o:["Индонезия", "Вьетнам", "Таиланд", "Филиппины"]},e:{q:"Look at the photo on your ticket. Which country was it taken in?",o:["Indonesia", "Vietnam", "Thailand", "Philippines"]},a:2},
  {r:{q:"Переверните билет. Какая проверка написана вверху на обороте?",o:["Passport control", "Security check", "Customs", "Baggage check"]},e:{q:"Flip your ticket over. Which check is written at the top of the back?",o:["Passport control", "Security check", "Customs", "Baggage check"]},a:1}
 ];
-var ORDER=[14,6,22,3,13,10,19,1,21,12,23,5,15,8,16,2,20,17,24,7,18,9,4,11,3];
+var ORDER=[14,6,22,3,13,10,19,1,21,12,23,5,15,8,4,18,22,16,2,20,17,24,7,18,9,4,11,3];
 QUESTIONS.forEach(function(q,i){if(!q.p)q.p='photos/p'+('0'+ORDER[i%ORDER.length]).slice(-2)+'.jpg'});
 /* ============ /ВОПРОСЫ ============ */
 
