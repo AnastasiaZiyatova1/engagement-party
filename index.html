@@ -19,7 +19,7 @@ body{background:var(--bg);color:var(--ink);font-family:var(--fb);line-height:1.5
 #bg{position:fixed;inset:0;z-index:-1;background:var(--bg)}
 #bg i{position:absolute;inset:0;background-size:cover;background-position:center;opacity:0;transition:opacity .8s}
 #bg i.on{opacity:1}
-#bg::after{content:"";position:absolute;inset:0;background:linear-gradient(rgba(var(--veil),.55),rgba(var(--veil),.25) 40%,rgba(var(--veil),.6))}
+#bg::after{content:"";position:absolute;inset:0;background:linear-gradient(rgba(var(--veil),.45),rgba(var(--veil),.18) 40%,rgba(var(--veil),.5))}
 .card{background:color-mix(in srgb,var(--card) 94%,transparent)}
 </style>
 </head>
@@ -102,7 +102,7 @@ body{background:var(--bg);color:var(--ink);font-family:var(--fb);line-height:1.5
 var SAMPLE=false;
 /* Фон: p = путь к фото для вопроса (например 'photos/1.jpg'). Если p нет, показывается мягкий градиент в цветах вечера.
    COVER = фото для стартового экрана и результата. */
-var COVER='';
+var COVER='photos/p03.jpg';
 var GRADS=['linear-gradient(135deg,#dfe9c9,#9cb08a)','linear-gradient(135deg,#efe6d2,#c9d6a8)','linear-gradient(135deg,#bfd8a5,#8f9f5a)','linear-gradient(135deg,#e6dcc2,#a9bc98)','linear-gradient(135deg,#c9d6a8,#6b7a3a)'];
 var QUESTIONS=[
  {r:{q:"Когда познакомились Настя и Матвей?",o:["11 января 2023", "11 декабря 2022", "1 декабря 2022", "21 декабря 2021"]},e:{q:"When did Nastya and Matvey meet?",o:["11 January 2023", "11 December 2022", "1 December 2022", "21 December 2021"]},a:1},
@@ -131,6 +131,8 @@ var QUESTIONS=[
  {r:{q:"Посмотрите на фото на билете. В какой стране они сделаны?",o:["Индонезия", "Вьетнам", "Таиланд", "Филиппины"]},e:{q:"Look at the photo on your ticket. Which country was it taken in?",o:["Indonesia", "Vietnam", "Thailand", "Philippines"]},a:2},
  {r:{q:"Переверните билет. Какая проверка написана вверху на обороте?",o:["Passport control", "Security check", "Customs", "Baggage check"]},e:{q:"Flip your ticket over. Which check is written at the top of the back?",o:["Passport control", "Security check", "Customs", "Baggage check"]},a:1}
 ];
+var ORDER=[6,3,10,1,12,5,8,2,13,7,9,4,11,9,1,7,12,4,6,13,8,3,11,5,10];
+QUESTIONS.forEach(function(q,i){if(!q.p)q.p='photos/p'+('0'+ORDER[i%ORDER.length]).slice(-2)+'.jpg'});
 /* ============ /ВОПРОСЫ ============ */
 
 var UI={
